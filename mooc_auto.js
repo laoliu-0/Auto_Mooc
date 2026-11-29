@@ -1,19 +1,21 @@
 // ==UserScript==
 // @name         mooc答题单元测试和课后小测试_3.0
 // @namespace    http://tampermonkey.net/
-// @version      3.1
+// @version      3.0.0
 // @description  慕课答题脚本（单元测试和课后小测试）
 // @author       068
 // @match        *://www.icourse163.org/learn/HPU-*
 // @match        *://www.icourse163.org/mooc/learn/HPU-*
 // @match        *://www.icourse163.org/spoc/learn/HPU-*
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=icourse163.org
 // @grant        none
-// @downloadURL  https://raw.githubusercontent.com/laoliu-0/Auto_Mooc/main/mooc_auto.js
-// @updateURL    https://raw.githubusercontent.com/laoliu-0/Auto_Mooc/main/mooc_auto.js
+// @downloadURL  https://github.com/laoliu-0/Auto_Mooc/releases/download/3.0/mooc_spoc__3.0.js
+// @updateURL    https://github.com/laoliu-0/Auto_Mooc/releases/download/3.0/mooc_spoc__3.0.js
 // ==/UserScript==
 (function () {
         'use strict';
-        // 检测更新 3.1
+        const pattern = `[\\u4e00-\\u9fa5a-zA-Z0-9，。！？、；：’‘“”""''（）《》【】\\-—…·,.;:!?()\\[\\]{}ⅥⅢⅠⅡⅣⅤⅦⅧⅨⅩⅪⅫ＋－×÷＝±≤≥≠≈∞∑∏√∫πΔθλμ°′″①②③④⑤⑥⑦⑧⑨⑩]+`;
+        const all_re = new RegExp(pattern, "g");
         let isRunning = true;
         // https://www.icourse163.org/front-mooc-learn/api/learn/content/unit-page?courseKey=HPU-1472974161&termId=1487925442&lessonId=1278434049&unitId=1320415076&entryMode=learn
         // https://www.icourse163.org/front-mooc-learn/api/learn/content/unit-page?courseKey=HPU-1472974161&termId=1487925442&lessonId=1278434049&unitId=1320415077&entryMode=learn
@@ -130,7 +132,7 @@
                 // ✅ 修正：正则表达式不带引号
                 text = text.replace(/<[^>]*>/g, "")
                 text = text.replace(/&[a-zA-Z]+;/g, '');
-                let m = text.match(/[\u4e00-\u9fa5a-zA-Z0-9，。！？、；：""''（）《》【】\-—…·,.;:!?()\[\]{}ⅥⅢⅠⅡⅣⅤⅦⅧⅨⅩⅪⅫ＋－×÷＝±≤≥≠≈∞∑∏√∫πΔθλμ°′″①②③④⑤⑥⑦⑧⑨⑩]+/g);
+                let m = text.match(all_re);
 
                 if (!m) {
                     console.log("未提取到中文关键词");
@@ -172,7 +174,7 @@
 
                         for (let m = 0; m < q_a.answer.length; m++) {
 
-                            let text_list = choice_text.textContent.trim().replace(/&[a-zA-Z]+;/g, '').match(/[\u4e00-\u9fa5a-zA-Z0-9，。！？、；：""''（）《》【】\-—…·,.;:!?()\[\]{}ⅥⅢⅠⅡⅣⅤⅦⅧⅨⅩⅪⅫ＋－×÷＝±≤≥≠≈∞∑∏√∫πΔθλμ°′″①②③④⑤⑥⑦⑧⑨⑩]+/g);
+                            let text_list = choice_text.textContent.trim().replace(/&[a-zA-Z]+;/g, '').match(all_re);
                             if (!text_list) continue;
                             console.log(`text_list-单选-${text_list}`)
                             console.log(`q_a.answer[m].trim()-单选-:${q_a.answer[m].trim()}`)
@@ -259,7 +261,7 @@
                         if (!choice_input || !choice_text) continue;
 
                         for (let m = 0; m < q_a.answer.length; m++) {
-                            let text_list = choice_text.textContent.trim().replace(/&[a-zA-Z]+;/g, '').match(/[\u4e00-\u9fa5a-zA-Z0-9，。！？、；：""''（）《》【】\-—…·,.;:!?()\[\]{}ⅥⅢⅠⅡⅣⅤⅦⅧⅨⅩⅪⅫ＋－×÷＝±≤≥≠≈∞∑∏√∫πΔθλμ°′″①②③④⑤⑥⑦⑧⑨⑩]+/g);
+                            let text_list = choice_text.textContent.trim().replace(/&[a-zA-Z]+;/g, '').match(all_re);
                             console.log(`q_a.answer[m].trim()-多选-:${q_a.answer[m].trim()}`)
                             for (let x = 0; x < text_list.length; x++) {
                                 console.log(`choice_text.textContent.trim():${text_list[x]}`)
@@ -333,19 +335,9 @@
         // 是不是(看图标)
         function is_who() {
             let learn_unit = document.querySelector(".learn-unit-tabs-scroll");
-            let buttons = learn_unit.querySelectorAll("button");
-            for (let i = 0; i < buttons.length; i++) {
-                if (buttons[i].classList.contains("text-[#00cc7e]")) {
-                    let list_obj = [['M5 3h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-3.8 3a.7.7 0 0 1-1.2-.5V5a2 2 0 0 1 2-2Z', "讨论"], ['m7.5 7 2 2 3.5-3.5M7 12.5h6M7 15h3', "测试"]]
-                    for (let j = 0; j < list_obj.length; j++) {
-                        let path = buttons[i].querySelector(`path[d="${list_obj[j][0]}"]`)
-                        if (path) {
-                            return list_obj[j][1]
-                        }
-                    }
-                }
-            }
-            return ""
+            let current_button = learn_unit.querySelector('[aria-selected="true"]');
+            let svg = current_button.querySelector("[data-lesson-type-icon]")
+            return svg.getAttribute("data-lesson-type-icon")
         }
 
         // 下一项
@@ -433,7 +425,7 @@
             // console.log(text)
             text = text.replace(/<[^>]*>/g, "")
             text = text.replace(/&[a-zA-Z]+;/g, '')
-            let m = text.match(/[\u4e00-\u9fa5a-zA-Z0-9，。！？、；：""''（）《》【】\-—…·,.;:!?()\[\]{}ⅥⅢⅠⅡⅣⅤⅦⅧⅨⅩⅪⅫ＋－×÷＝±≤≥≠≈∞∑∏√∫πΔθλμ°′″①②③④⑤⑥⑦⑧⑨⑩]+/g);
+            let m = text.match(all_re);
             if (!m) {
                 console.log("未提取到中文关键词");
             }
@@ -742,20 +734,11 @@
 
         // 是不是(看图标)
         function spoc_is_who() {
-            let learn_unit = document.querySelector(".learn-unit-tabs-scroll");
-            let buttons = learn_unit.querySelectorAll("button");
-            for (let i = 0; i < buttons.length; i++) {
-                if (buttons[i].classList.contains("text-[#00cc7e]")) {
-                    let list_obj = [['M5 3h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-3.8 3a.7.7 0 0 1-1.2-.5V5a2 2 0 0 1 2-2Z', "讨论"], ['m7.5 7 2 2 3.5-3.5M7 12.5h6M7 15h3', "测试"]]
-                    for (let j = 0; j < list_obj.length; j++) {
-                        let path = buttons[i].querySelector(`path[d="${list_obj[j][0]}"]`)
-                        if (path) {
-                            return list_obj[j][1]
-                        }
-                    }
-                }
-            }
-            return ""
+            let learn_unit = document.querySelector(".unitslist");
+            let current_pos = learn_unit.querySelector(".current");
+            let current_pos_now = current_pos.querySelector(".f-icon")
+            let class_list = current_pos_now.classList
+            return class_list
         }
 
         // 下一项
@@ -830,7 +813,11 @@
             // console.log(text)
             text = text.replace(/<[^>]*>/g, "")
             text = text.replace(/&[a-zA-Z]+;/g, '');
-            let m = text.match(/[\u4e00-\u9fa5a-zA-Z0-9，。！？、；：""''（）《》【】\-—…·,.;:!?()\[\]{}ⅥⅢⅠⅡⅣⅤⅦⅧⅨⅩⅪⅫ＋－×÷＝±≤≥≠≈∞∑∏√∫πΔθλμ°′″①②③④⑤⑥⑦⑧⑨⑩]+/g);
+            text = text.replace(/[\s\u00A0\u1680\u180E\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF\u2060\u00AD\u034F]+/g, "")
+            console.log(`text->${text}`)
+            let m = text.match(all_re);
+            console.log(`m->`)
+            console.log(m)
             if (!m) {
                 console.log("未提取到中文关键词");
             }
@@ -842,8 +829,12 @@
             for (let i = 0; i < fu_l.length; i++) {
                 let fu = fu_l[i].title
                 fu = fu.replace(/<[^>]*>/g, "")
+                fu = fu.replace(/[\s\u00A0\u1680\u180E\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF\u2060\u00AD\u034F]+/g, "")
                 let isMatch = true;
                 for (let j = 0; j < zi_l.length; j++) {
+                    zi_l[j] = zi_l[j].replace(/[\s\u00A0\u1680\u180E\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF\u2060\u00AD\u034F]+/g, "")
+                    console.log(`fu->${fu}`)
+                    console.log(`zi_l[j]->${zi_l[j]}`)
                     if (!fu.includes(zi_l[j]) || zi_l[j].length + 3 < fu.length) {
                         isMatch = false;
                         break
@@ -1016,23 +1007,35 @@
         async function spoc_after_actions() {
             let name = await spoc_now_pro();
             name = ""
+            let talk_name = []
             while (true) {
-                let talk_name = ""
-                if (name.includes("视频")) {
+                console.log("talk_name->")
+                console.log(talk_name)
+
+                if (name.includes("视频") || talk_name.some(s=>s.includes("video"))) {
                     console.log("视频没写")
-                } else if (name.includes("文档")) {
+                } else if (name.includes("文档") || talk_name.some(s=>s.includes("doc"))) {
                     await spoc_cla_action()
-                } else if (name.includes("测试") || talk_name.includes("测试") || name.includes("测验")) {
+                    await wait(5000)
+                } else if (name.includes("测试") || talk_name.some(s=>s.includes("test")) || name.includes("测验")) {
                     await spoc_test_action()
-                } else if (name.includes("讨论") || talk_name.includes("讨论")) {
+                } else if (name.includes("讨论") || talk_name.some(s=>s.includes("discuss"))) {
                     await spoc_talk_action()
                 } else {
                     await wait(5000)
                     console.log(`有一个模式你没写->${name}`)
                 }
                 if (!isRunning) break;
-                await wait(2000)
+                await wait(1000)
                 name = await spoc_next_pro()
+                await wait(1000)
+                if (talk_name.length !== 0) {
+                    talk_name=[...spoc_is_who()]
+                }
+                else{
+                    talk_name=[]
+                }
+
                 if (!name) {
                     return
                 }
@@ -1143,7 +1146,7 @@
                 .replace(/<[^>]*>/g, "")     // 去除HTML标签
                 .replace(/&nbsp;/g, "")      // 去除所有 &nbsp;
                 .replace(/;/g, "")           // 去除所有分号
-                .replace(/ /g, "")           // 去除所有空格
+                .replace(/[\s\u00A0\u1680\u180E\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF\u2060\u00AD\u034F]+/g, "")          // 去除所有空格
                 .trim();                     // 清理首尾
         }
 
@@ -1533,19 +1536,19 @@ transition: all 0.3s;
             name = ""
             while (true) {
                 let talk_name = is_who()
-                if (name.includes("视频")) {
+                if (name.includes("视频") || talk_name.includes("video")) {
                     console.log("视频没写")
-                } else if (name.includes("课件")) {
+                } else if (name.includes("课件") || talk_name.includes("pdf")) {
                     await cla_action()
-                } else if (name.includes("测试") || talk_name.includes("测试")) {
+                } else if (name.includes("测试") || talk_name.includes("quiz")) {
                     await test_action()
-                } else if (name.includes("讨论") || talk_name.includes("讨论")) {
+                } else if (name.includes("讨论") || talk_name.includes("discussion")) {
                     await talk_action()
                 } else {
                     console.log(`有一个模式你没写->${name}`)
                 }
                 if (!isRunning) break;
-                await wait(5000)
+                await wait(2000)
                 name = await next_pro()
                 if (!name) {
                     return
