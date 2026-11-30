@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         mooc答题单元测试和课后小测试_3.0
 // @namespace    http://tampermonkey.net/
-// @version      3.2.0
+// @version      3.3.0
 // @description  慕课答题脚本（单元测试和课后小测试）
 // @author       068
-// @match        *://www.icourse163.org/learn/HPU-*
-// @match        *://www.icourse163.org/mooc/learn/HPU-*
-// @match        *://www.icourse163.org/spoc/learn/HPU-*
+// @match        *://www.icourse163.org/learn*
+// @match        *://www.icourse163.org/mooc/learn*
+// @match        *://www.icourse163.org/spoc/learn*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=icourse163.org
 // @grant        none
 // @downloadURL  https://github.com/laoliu-0/Auto_Mooc/releases/download/3.0/mooc_spoc__3.0.js
